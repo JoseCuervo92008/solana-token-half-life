@@ -11,7 +11,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { makeClient, megafilterPools, poolOhlcvHourly, tokenInfo, stripId } from '../lib/coingecko.js';
+import { makeClient, megafilterPools, poolOhlcvHourly, tokenOhlcvHourly, mergeCandles, tokenInfo, stripId } from '../lib/coingecko.js';
 import { getMints } from '../lib/solana.js';
 import { lifecycle } from '../lib/lifecycle.js';
 
@@ -105,7 +105,7 @@ async function main() {
   // ---- 2. lifecycle from hourly OHLCV ----
   const toRefresh = Object.values(db.pools)
     .filter((p) => {
-      if (!p.life) return true;
+      if (!p.life || p.v !== 2) return true;
       // Dead tokens are checked once more a day later (to catch revivals), then left alone.
       if (p.life.event === 1 && p.checkedAt - (p.life.diedAt || 0) > 48 * 3600) return false;
       if (now - (p.checkedAt || 0) < 10 * 3600) return false;
@@ -117,7 +117,13 @@ async function main() {
   let done = 0;
   await Promise.all(toRefresh.map(async (p) => {
     try {
-      const candles = await poolOhlcvHourly(cg, p.pool);
+      const [poolC, tokenC] = await Promise.all([
+        poolOhlcvHourly(cg, p.pool),
+        p.mint ? tokenOhlcvHourly(cg, p.mint).catch(() => []) : [],
+      ]);
+      // Ignore candles from before this pool existed (older pools of a re-used mint).
+      const candles = mergeCandles(poolC, tokenC).filter((c) => c.t + 3600 > p.createdAt);
+      p.v = 2;
       p.life = lifecycle(candles, p.createdAt, now);
       p.peakFdvUsd = estimatePeakFdv(p, candles);
       p.checkedAt = now;

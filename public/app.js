@@ -36,13 +36,10 @@ async function main() {
 
 function renderHero(s) {
   const h = s.headline;
-  if (h.medianLifespanH != null) {
-    $('#headline').innerHTML = h.medianLifespanH < 1
-      ? 'Half of all new Solana tokens are <b>dead within an hour</b>.'
-      : `Half of all new Solana tokens are dead within <b>${esc(hrs(h.medianLifespanH))}</b>.`;
-    if (h.medianLifespanActiveH != null) {
-      $('#lede').innerHTML = `Even among tokens that see real trading, the median lifespan is just <b>${esc(hrs(h.medianLifespanActiveH))}</b>. We follow thousands of new Solana tokens from their first trade to their last, measure how fast they die and look at what the survivors have in common.`;
-    }
+  if (h.aliveAfter24h) {
+    $('#headline').innerHTML = `Only <b>1 in ${Math.round(1 / h.aliveAfter24h)}</b> new Solana tokens is still trading a day after launch.`;
+    const half = h.medianLifespanH == null ? null : h.medianLifespanH < 1 ? 'within their first hour' : `within ${hrs(h.medianLifespanH)}`;
+    $('#lede').innerHTML = `${half ? `Half are dead ${esc(half)}. ` : ''}After a week, ${esc(pct(h.aliveAfter7d ?? h.aliveAfter72h, 1))} are left. We follow thousands of new Solana tokens from their first trade to their last, measure how fast they die and look at what the survivors have in common.`;
   }
   $('#meta').innerHTML = `${s.sample.tokens.toLocaleString('en-US')} token launches tracked · ${s.sample.deaths.toLocaleString('en-US')} confirmed dead · updated ${esc(new Date(s.generatedAt).toUTCString().replace(':00 GMT', ' UTC'))} · Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a>`;
   const tiles = [

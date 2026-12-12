@@ -1,7 +1,7 @@
 // GET /api/token?mint=<SPL mint address>
 // Lifecycle check for one Solana token: CoinGecko onchain data + the mint account read from Solana.
 
-import { makeClient, tokenInfo, tokenPools, poolOhlcvHourly, stripId } from '../lib/coingecko.js';
+import { makeClient, tokenInfo, tokenPools, poolOhlcvHourly, tokenOhlcvHourly, mergeCandles, stripId } from '../lib/coingecko.js';
 import { getMints, isValidAddress } from '../lib/solana.js';
 import { lifecycle, ACTIVE_VOLUME_USD, DEATH_SILENCE_H } from '../lib/lifecycle.js';
 
@@ -22,7 +22,12 @@ export default async function handler(req, res) {
     const launch = byAge[0];
     const main = [...pools].sort((a, b) => Number(b.attributes.reserve_in_usd || 0) - Number(a.attributes.reserve_in_usd || 0))[0];
     const createdAt = Math.floor(Date.parse(launch.attributes.pool_created_at) / 1000);
-    const candles = await poolOhlcvHourly(cg, main.attributes.address);
+    // Same token-level view as the dataset: launch pool merged with the most liquid pool.
+    const [launchC, tokenC] = await Promise.all([
+      poolOhlcvHourly(cg, launch.attributes.address),
+      tokenOhlcvHourly(cg, mint).catch(() => []),
+    ]);
+    const candles = mergeCandles(launchC, tokenC);
     const life = lifecycle(candles, createdAt);
 
     res.setHeader('Cache-Control', 's-maxage=120, stale-while-revalidate=600');

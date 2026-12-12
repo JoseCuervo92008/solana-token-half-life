@@ -35,16 +35,23 @@ for (const p of Object.values(db.pools)) {
   const prev = byMint.get(p.mint);
   if (!prev || p.createdAt < prev.createdAt) byMint.set(p.mint, p);
 }
-const allRows = [...byMint.values()].map((p) => ({ ...p, lifespanH: p.life.lifespanH, event: p.life.event, peakFdv: peakFdv(p) }));
+const allRows = [...byMint.values()].map((p) => ({ ...p, lifespanH: p.life.lifespanH, event: p.life.event, peakFdv: peakFdv(p), rawPeak: rawPeakFdv(p) }));
 // Drop broken or spoofed pools: impossible valuations or 100x one-hour jumps on an established pool.
-const isAnomalous = (r) => (r.peakFdv || 0) > 2e9 || (r.life.maxHourJump || 1) >= 100;
+const isAnomalous = (r) => (r.rawPeak || 0) > 2e9 || (r.life.maxHourJump || 1) >= 100;
 const rows = allRows.filter((r) => !isAnomalous(r));
 const excluded = allRows.length - rows.length;
 
-function peakFdv(p) {
+function rawPeakFdv(p) {
   const sup = p.chain?.supply && p.chain?.decimals != null ? Number(p.chain.supply) / 10 ** p.chain.decimals : null;
   if (sup && p.life?.peakPrice) return Math.round(sup * p.life.peakPrice);
   return p.peakFdvUsd ?? null;
+}
+// A peak valuation is only believable if real money changed hands: we require total traded
+// volume of at least 2% of the peak FDV. Thin side-pools pushed to absurd prices fail this.
+function peakFdv(p) {
+  const f = rawPeakFdv(p);
+  if (!f) return null;
+  return f <= 50 * (p.life?.totalVolumeUsd || 0) ? f : null;
 }
 
 const grid = defaultGrid();
@@ -182,7 +189,8 @@ function report(s) {
   L.push('');
   L.push('## Today in numbers');
   L.push('');
-  L.push(`- **Median lifespan of a new Solana token: ${hrs(s.headline.medianLifespanH)}.** Counting only tokens that had at least one real trading hour: ${hrs(s.headline.medianLifespanActiveH)}.`);
+  if (s.headline.aliveAfter24h) L.push(`**Only 1 in ${Math.round(1 / s.headline.aliveAfter24h)} new Solana tokens is still trading a day after launch.**`, '');
+  L.push(`- Median lifespan of a new Solana token: **${hrs(s.headline.medianLifespanH)}**. Counting only tokens that had at least one real trading hour: **${hrs(s.headline.medianLifespanActiveH)}**.`);
   L.push(`- Still trading after 24 hours: **${pct(s.headline.aliveAfter24h)}**. After 3 days: **${pct(s.headline.aliveAfter72h)}**. After 7 days: **${pct(s.headline.aliveAfter7d)}**.`);
   L.push(`- Never reached ${usd(s.definitions.activeVolumeUsd)} of volume in a single hour: **${pct(s.headline.neverActive)}**.`);
   L.push(`- Lost 90% or more in a single hour at some point: **${pct(s.headline.rugLikeShare)}**.`);

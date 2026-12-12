@@ -29,7 +29,7 @@ const AGE_OFFSET_H = process.env.AGE_OFFSET_H != null
 
 // Launch venues we care about. Unknown ids are dropped after checking the live DEX list.
 const DEXES = (process.env.DEXES || [
-  'pump-fun', 'pumpswap', 'raydium-launchlab', 'meteora-dbc', 'raydium', 'meteora-damm-v2', 'meteora', 'raydium-cpmm', 'orca',
+  'pump-fun', 'pumpswap', 'letsbonk-fun', 'raydium-launchlab', 'meteora-dbc', 'bags-fm', 'raydium', 'meteora-damm-v2', 'meteora',
 ].join(',')).split(',').map((s) => s.trim()).filter(Boolean);
 
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
@@ -83,10 +83,10 @@ async function main() {
       const tok = tokens[baseId] || {};
       db.pools[a.address] = {
         pool: a.address,
-        name: a.name,
+        name: clean(a.name),
         dex: p.relationships?.dex?.data?.id || job.dex,
         mint: stripId(baseId),
-        symbol: tok.symbol || a.name?.split(' / ')[0] || null,
+        symbol: clean(tok.symbol || a.name?.split(' / ')[0]) || null,
         image: tok.image_url && tok.image_url !== 'missing.png' ? tok.image_url : null,
         createdAt: Math.floor(Date.parse(a.pool_created_at) / 1000),
         sampledAt: now,
@@ -106,7 +106,9 @@ async function main() {
   const toRefresh = Object.values(db.pools)
     .filter((p) => {
       if (!p.life) return true;
-      if (p.life.event === 1 && p.checkedAt - (p.life.diedAt || 0) > 72 * 3600) return false; // long dead
+      // Dead tokens are checked once more a day later (to catch revivals), then left alone.
+      if (p.life.event === 1 && p.checkedAt - (p.life.diedAt || 0) > 48 * 3600) return false;
+      if (now - (p.checkedAt || 0) < 10 * 3600) return false;
       return now - p.createdAt < 41 * 24 * 3600; // 1000 hourly candles
     })
     .sort((a, b) => (a.checkedAt || 0) - (b.checkedAt || 0))
@@ -141,6 +143,9 @@ async function main() {
           gtScore: num(i.gt_score),
           holders: num(i.holders?.count),
           top10Pct: num(i.holders?.distribution_percentage?.top_10),
+          devPct: num(i.developer_holding_percentage),
+          verified: Boolean(i.gt_verified),
+          onCoinGecko: Boolean(i.coingecko_coin_id),
           mintAuthority: i.mint_authority ?? null,
           freezeAuthority: i.freeze_authority ?? null,
           honeypot: i.is_honeypot ?? null,
@@ -178,6 +183,11 @@ function estimatePeakFdv(p, candles) {
   const peak = Math.max(0, ...candles.map((c) => c.h));
   if (!fdv || !last || !peak) return null;
   return Math.round(fdv * (peak / last));
+}
+
+// Strip bidi/zero-width control characters that some token names use to spoof text.
+function clean(s) {
+  return s == null ? s : String(s).replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, '').trim();
 }
 
 function num(x) {

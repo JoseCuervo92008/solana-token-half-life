@@ -8,10 +8,10 @@ const hrs = (h) => h == null ? '—' : h < 1 ? '< 1 h' : h < 48 ? `${(+h).toFixe
 const ago = (ts) => hrs((Date.now() / 1000 - ts) / 3600);
 
 // Colour follows the venue, never its rank.
-const VENUE_SLOT = ['pumpswap', 'pump-fun', 'raydium-launchlab', 'meteora-dbc', 'raydium', 'meteora-damm-v2', 'meteora', 'raydium-cpmm', 'orca'];
+const VENUE_SLOT = ['pumpswap', 'pump-fun', 'raydium-launchlab', 'meteora-dbc', 'raydium', 'meteora-damm-v2', 'meteora', 'letsbonk-fun', 'bags-fm'];
 const venueColor = (dex) => `var(--s${(VENUE_SLOT.indexOf(dex) % 8 + 8) % 8 + 1})`;
 const SHORT = {
-  pumpswap: 'PumpSwap (graduated)', 'pump-fun': 'Pump.fun curve', 'raydium-launchlab': 'LaunchLab', 'meteora-dbc': 'Meteora DBC',
+  pumpswap: 'PumpSwap', 'pump-fun': 'Pump.fun curve', 'letsbonk-fun': 'LetsBonk', 'bags-fm': 'Bags', 'raydium-launchlab': 'LaunchLab', 'meteora-dbc': 'Meteora DBC',
   raydium: 'Raydium AMM', 'meteora-damm-v2': 'Meteora DAMM v2', meteora: 'Meteora DLMM', 'raydium-cpmm': 'Raydium CPMM', orca: 'Orca',
 };
 
@@ -44,7 +44,7 @@ function renderHero(s) {
     ['Still trading after 24h', pct(h.aliveAfter24h, 1), 'of new tokens'],
     ['Still trading after 7 days', pct(h.aliveAfter7d ?? h.aliveAfter72h, 1), h.aliveAfter7d == null ? 'after 72h (7-day data still building up)' : 'of new tokens'],
     ['Never had a $' + s.definitions.activeVolumeUsd + ' hour', pct(h.neverActive, 0), 'dead on arrival'],
-    ['Graduated from Pump.fun, alive at 72h', pct(h.graduatedAlive72h, 1), h.graduatedMedianH != null ? `median life ${hrs(h.graduatedMedianH)}` : 'PumpSwap pools'],
+    ['Graduated their launchpad, alive at 72h', pct(h.graduatedAlive72h, 1), `vs ${pct(h.notGraduatedAlive72h, 1)} for tokens that never graduated`],
     ['Hit a $1M valuation, alive at 72h', pct(h.millionDollarAlive72h, 0), `${h.millionDollarTokens} tokens reached $1M`],
   ];
   $('#tiles').innerHTML = tiles.map(([k, v, d]) => `<div class="tile"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div><div class="d">${esc(d)}</div></div>`).join('');

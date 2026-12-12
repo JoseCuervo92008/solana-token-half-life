@@ -9,12 +9,17 @@ import { kaplanMeier, defaultGrid, round, ACTIVE_VOLUME_USD, DEATH_SILENCE_H } f
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const db = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'pools.json'), 'utf8'));
 const now = Math.floor(Date.now() / 1000);
+// Only tokens that saw real money (>= $25k traded) count for valuation-based views, so thin
+// launches with a nominal launch valuation don't crowd the obituary.
+const MEANINGFUL = 25000;
 
 export const DEX_LABELS = {
   'pump-fun': 'Pump.fun bonding curve',
-  pumpswap: 'PumpSwap (graduated from Pump.fun)',
-  'raydium-launchlab': 'Raydium LaunchLab (LetsBonk & co.)',
-  'meteora-dbc': 'Meteora DBC (Bags, Believe & co.)',
+  pumpswap: 'PumpSwap pools',
+  'letsbonk-fun': 'LetsBonk.fun',
+  'bags-fm': 'Bags',
+  'raydium-launchlab': 'Raydium LaunchLab',
+  'meteora-dbc': 'Meteora DBC (launchpads)',
   raydium: 'Raydium AMM',
   'raydium-cpmm': 'Raydium CPMM',
   'meteora-damm-v2': 'Meteora DAMM v2',
@@ -30,7 +35,11 @@ for (const p of Object.values(db.pools)) {
   const prev = byMint.get(p.mint);
   if (!prev || p.createdAt < prev.createdAt) byMint.set(p.mint, p);
 }
-const rows = [...byMint.values()].map((p) => ({ ...p, lifespanH: p.life.lifespanH, event: p.life.event, peakFdv: peakFdv(p) }));
+const allRows = [...byMint.values()].map((p) => ({ ...p, lifespanH: p.life.lifespanH, event: p.life.event, peakFdv: peakFdv(p) }));
+// Drop broken or spoofed pools: impossible valuations or 100x one-hour jumps on an established pool.
+const isAnomalous = (r) => (r.peakFdv || 0) > 2e9 || (r.life.maxHourJump || 1) >= 100;
+const rows = allRows.filter((r) => !isAnomalous(r));
+const excluded = allRows.length - rows.length;
 
 function peakFdv(p) {
   const sup = p.chain?.supply && p.chain?.decimals != null ? Number(p.chain.supply) / 10 ** p.chain.decimals : null;
@@ -63,12 +72,14 @@ const venues = Object.entries(groupBy(rows, (r) => r.dex))
 const factorDefs = [
   ['socials', 'Has a website or X account', (r) => r.info ? (r.info.website || r.info.twitter ? 'Yes' : 'No') : null],
   ['website', 'Has a website', (r) => r.info ? (r.info.website ? 'Yes' : 'No') : null],
+  ['graduated', 'Launchpad bonding curve', (r) => r.info?.launchpad ? (r.info.launchpad.graduated ? 'Graduated' : 'Never graduated') : null],
+  ['devPct', 'Developer still holds…', (r) => bucket(r.info?.devPct, [[0.01, '0%'], [5, '< 5%'], [20, '5–20%'], [Infinity, '> 20%']])],
   ['top10', 'Top-10 holders own…', (r) => bucket(r.info?.top10Pct, [[20, '< 20%'], [35, '20–35%'], [50, '35–50%'], [Infinity, '> 50%']])],
   ['program', 'Token program (read from Solana)', (r) => r.chain?.program ? (r.chain.program === 'token-2022' ? 'Token-2022' : r.chain.program === 'spl-token' ? 'Classic SPL' : null) : null],
   ['mintAuth', 'Mint authority (read from Solana)', (r) => r.chain && !r.chain.missing ? (r.chain.mintAuthority ? 'Still active' : 'Revoked') : null],
   ['freezeAuth', 'Freeze authority (read from Solana)', (r) => r.chain && !r.chain.missing ? (r.chain.freezeAuthority ? 'Still active' : 'Revoked') : null],
   ['launchHour', 'Launch time (UTC)', (r) => { const h = new Date(r.createdAt * 1000).getUTCHours(); return h < 6 ? '00–06' : h < 12 ? '06–12' : h < 18 ? '12–18' : '18–24'; }],
-  ['peak', 'Peak FDV reached', (r) => bucket(r.peakFdv, [[50e3, '< $50k'], [250e3, '$50k–250k'], [1e6, '$250k–1M'], [Infinity, '> $1M']])],
+  ['peak', 'Peak FDV reached (tokens with $25k+ volume)', (r) => r.life.totalVolumeUsd < MEANINGFUL ? null : bucket(r.peakFdv, [[50e3, '< $50k'], [250e3, '$50k–250k'], [1e6, '$250k–1M'], [Infinity, '> $1M']])],
   ['pump', 'First-hour pump', (r) => bucket(r.life.peakMultiple, [[2, '< 2x'], [5, '2–5x'], [20, '5–20x'], [Infinity, '> 20x']])],
 ];
 const factors = factorDefs.map(([id, label, fn]) => {
@@ -83,6 +94,8 @@ const factors = factorDefs.map(([id, label, fn]) => {
 function factorOrder(id) {
   return {
     top10: ['< 20%', '20–35%', '35–50%', '> 50%'],
+    devPct: ['0%', '< 5%', '5–20%', '> 20%'],
+    graduated: ['Graduated', 'Never graduated'],
     peak: ['< $50k', '$50k–250k', '$250k–1M', '> $1M'],
     pump: ['< 2x', '2–5x', '5–20x', '> 20x'],
     launchHour: ['00–06', '06–12', '12–18', '18–24'],
@@ -95,19 +108,21 @@ const card = (r) => ({
   createdAt: r.createdAt, diedAt: r.life.diedAt, lifespanH: r.lifespanH, peakFdv: r.peakFdv,
   drawdown: r.life.drawdownFromPeak, volumeUsd: r.life.totalVolumeUsd, hoursToPeak: r.life.hoursToPeak,
 });
-const recentDeaths = rows.filter((r) => r.event === 1 && r.life.diedAt && now - r.life.diedAt < 7 * 86400 && r.life.activeHours > 0)
+const recentDeaths = rows.filter((r) => r.event === 1 && r.life.diedAt && now - r.life.diedAt < 7 * 86400 && r.life.totalVolumeUsd >= MEANINGFUL)
   .sort((a, b) => (b.peakFdv || 0) - (a.peakFdv || 0)).slice(0, 15).map(card);
 const survivors = rows.filter((r) => r.event === 0 && r.life.ageH >= 72)
   .sort((a, b) => (b.life.totalVolumeUsd || 0) - (a.life.totalVolumeUsd || 0)).slice(0, 10).map(card);
-const fastest = rows.filter((r) => r.event === 1 && r.life.activeHours > 0 && (r.peakFdv || 0) >= 100e3)
+const fastest = rows.filter((r) => r.event === 1 && r.life.totalVolumeUsd >= MEANINGFUL && (r.peakFdv || 0) >= 100e3)
   .sort((a, b) => a.lifespanH - b.lifespanH).slice(0, 10).map(card);
 
 // ---- headline numbers ----
 const all = survival(rows);
+const everActive = survival(rows.filter((r) => r.life.activeHours > 0));
 const rugs = rows.filter((r) => r.life.worstHourChange != null && r.life.worstHourChange <= -0.9).length;
-const bigOnes = rows.filter((r) => (r.peakFdv || 0) >= 1e6);
+const bigOnes = rows.filter((r) => (r.peakFdv || 0) >= 1e6 && r.life.totalVolumeUsd >= MEANINGFUL);
 const bigSurv = survival(bigOnes);
-const graduated = venues.find((v) => v.dex === 'pumpswap');
+const graduated = survival(rows.filter((r) => r.info?.launchpad?.graduated));
+const notGraduated = survival(rows.filter((r) => r.info?.launchpad && !r.info.launchpad.graduated));
 
 const summary = {
   generatedAt: new Date().toISOString(),
@@ -116,12 +131,15 @@ const summary = {
   sample: {
     tokens: rows.length,
     pools: Object.keys(db.pools).length,
+    excludedAnomalous: excluded,
     deaths: all.deaths,
     oldestLaunch: rows.length ? new Date(Math.min(...rows.map((r) => r.createdAt)) * 1000).toISOString() : null,
     newestLaunch: rows.length ? new Date(Math.max(...rows.map((r) => r.createdAt)) * 1000).toISOString() : null,
   },
   headline: {
     medianLifespanH: all.medianH,
+    medianLifespanActiveH: everActive.medianH,
+    activeAliveAfter24h: everActive.s24,
     aliveAfter24h: all.s24,
     aliveAfter72h: all.s72,
     aliveAfter7d: all.s168,
@@ -131,6 +149,8 @@ const summary = {
     millionDollarAlive72h: bigSurv.s72,
     graduatedMedianH: graduated?.medianH ?? null,
     graduatedAlive72h: graduated?.s72 ?? null,
+    graduatedN: graduated.n,
+    notGraduatedAlive72h: notGraduated.s72,
   },
   overall: all,
   venues,
@@ -153,7 +173,7 @@ console.log(md);
 
 function report(s) {
   const pct = (x) => (x == null ? 'n/a' : `${(x * 100).toFixed(1)}%`);
-  const hrs = (h) => (h == null ? 'more than the window observed' : h < 48 ? `${h} hours` : `${(h / 24).toFixed(1)} days`);
+  const hrs = (h) => (h == null ? 'more than the window observed' : h < 1 ? 'less than an hour' : h < 48 ? `${Math.round(h)} hour${Math.round(h) === 1 ? '' : 's'}` : `${(h / 24).toFixed(1)} days`);
   const usd = (x) => (x == null ? 'n/a' : x >= 1e6 ? `$${(x / 1e6).toFixed(2)}M` : x >= 1e3 ? `$${(x / 1e3).toFixed(0)}k` : `$${x}`);
   const L = [];
   L.push(`# The Solana Token Obituary — ${s.generatedAt.slice(0, 10)}`);
@@ -162,7 +182,7 @@ function report(s) {
   L.push('');
   L.push('## Today in numbers');
   L.push('');
-  L.push(`- **Median lifespan of a new Solana token: ${hrs(s.headline.medianLifespanH)}.**`);
+  L.push(`- **Median lifespan of a new Solana token: ${hrs(s.headline.medianLifespanH)}.** Counting only tokens that had at least one real trading hour: ${hrs(s.headline.medianLifespanActiveH)}.`);
   L.push(`- Still trading after 24 hours: **${pct(s.headline.aliveAfter24h)}**. After 3 days: **${pct(s.headline.aliveAfter72h)}**. After 7 days: **${pct(s.headline.aliveAfter7d)}**.`);
   L.push(`- Never reached ${usd(s.definitions.activeVolumeUsd)} of volume in a single hour: **${pct(s.headline.neverActive)}**.`);
   L.push(`- Lost 90% or more in a single hour at some point: **${pct(s.headline.rugLikeShare)}**.`);
@@ -195,7 +215,7 @@ function report(s) {
     L.push('');
   }
   L.push('---');
-  L.push(`Method: a token is alive in an hour when its pool trades at least $${s.definitions.activeVolumeUsd}. It is dead after ${s.definitions.deathSilenceH} hours without such an hour. Survival is estimated with Kaplan–Meier curves so that young tokens are not counted as dead. Not financial advice.`);
+  L.push(`Method: a token is alive in an hour when its pool trades at least $${s.definitions.activeVolumeUsd}. It is dead after ${s.definitions.deathSilenceH} hours without such an hour. Survival is estimated with Kaplan–Meier curves so that young tokens are not counted as dead. ${s.sample.excludedAnomalous} broken or spoofed pools (impossible valuations or 100x one-hour jumps) were left out. Not financial advice.`);
   return L.join('\n') + '\n';
 }
 

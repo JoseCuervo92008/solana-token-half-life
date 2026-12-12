@@ -123,6 +123,8 @@ async function main() {
       ]);
       // Ignore candles from before this pool existed (older pools of a re-used mint).
       const candles = mergeCandles(poolC, tokenC).filter((c) => c.t + 3600 > p.createdAt);
+      // A pool opened for a token that already traded elsewhere is not a launch.
+      p.priorActivity = tokenC.some((c) => c.t < p.createdAt - 2 * 3600 && c.v >= 100);
       p.v = 2;
       p.life = lifecycle(candles, p.createdAt, now);
       p.peakFdvUsd = estimatePeakFdv(p, candles);

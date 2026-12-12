@@ -38,8 +38,11 @@ for (const p of Object.values(db.pools)) {
 const allRows = [...byMint.values()].map((p) => ({ ...p, lifespanH: p.life.lifespanH, event: p.life.event, peakFdv: peakFdv(p), rawPeak: rawPeakFdv(p) }));
 // Drop broken or spoofed pools: impossible valuations or 100x one-hour jumps on an established pool.
 const isAnomalous = (r) => (r.rawPeak || 0) > 2e9 || (r.life.maxHourJump || 1) >= 100;
-const rows = allRows.filter((r) => !isAnomalous(r));
-const excluded = allRows.length - rows.length;
+// Only real launches: skip pools opened for a token that was already trading elsewhere.
+const launches = allRows.filter((r) => !r.priorActivity);
+const notLaunches = allRows.length - launches.length;
+const rows = launches.filter((r) => !isAnomalous(r));
+const excluded = launches.length - rows.length;
 
 function rawPeakFdv(p) {
   const sup = p.chain?.supply && p.chain?.decimals != null ? Number(p.chain.supply) / 10 ** p.chain.decimals : null;
@@ -81,7 +84,6 @@ const factorDefs = [
   ['website', 'Has a website', (r) => r.info ? (r.info.website ? 'Yes' : 'No') : null],
   ['graduated', 'Launchpad bonding curve', (r) => r.info?.launchpad ? (r.info.launchpad.graduated ? 'Graduated' : 'Never graduated') : null],
   ['devPct', 'Developer still holds…', (r) => bucket(r.info?.devPct, [[0.01, '0%'], [5, '< 5%'], [20, '5–20%'], [Infinity, '> 20%']])],
-  ['top10', 'Top-10 holders own…', (r) => bucket(r.info?.top10Pct, [[20, '< 20%'], [35, '20–35%'], [50, '35–50%'], [Infinity, '> 50%']])],
   ['program', 'Token program (read from Solana)', (r) => r.chain?.program ? (r.chain.program === 'token-2022' ? 'Token-2022' : r.chain.program === 'spl-token' ? 'Classic SPL' : null) : null],
   ['mintAuth', 'Mint authority (read from Solana)', (r) => r.chain && !r.chain.missing ? (r.chain.mintAuthority ? 'Still active' : 'Revoked') : null],
   ['freezeAuth', 'Freeze authority (read from Solana)', (r) => r.chain && !r.chain.missing ? (r.chain.freezeAuthority ? 'Still active' : 'Revoked') : null],
@@ -92,7 +94,7 @@ const factorDefs = [
 const factors = factorDefs.map(([id, label, fn]) => {
   const groups = Object.entries(groupBy(rows, fn)).filter(([k]) => k !== 'null')
     .map(([k, rs]) => ({ label: k, ...survival(rs), curve: undefined }))
-    .filter((g) => g.n >= 15);
+    .filter((g) => g.n >= 30);
   const order = factorOrder(id);
   groups.sort((a, b) => order.indexOf(a.label) - order.indexOf(b.label));
   return { id, label, groups };
@@ -139,6 +141,7 @@ const summary = {
     tokens: rows.length,
     pools: Object.keys(db.pools).length,
     excludedAnomalous: excluded,
+    excludedNotLaunches: notLaunches,
     deaths: all.deaths,
     oldestLaunch: rows.length ? new Date(Math.min(...rows.map((r) => r.createdAt)) * 1000).toISOString() : null,
     newestLaunch: rows.length ? new Date(Math.max(...rows.map((r) => r.createdAt)) * 1000).toISOString() : null,

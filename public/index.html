@@ -6,7 +6,16 @@
   <title>Solana Token Half-Life: how long do new Solana tokens live?</title>
   <meta name="description" content="Survival analytics for Solana token launches. How many die, how fast, and what the survivors have in common. Updated daily with CoinGecko API data." />
   <meta property="og:title" content="Solana Token Half-Life" />
-  <meta property="og:description" content="How long do new Solana tokens live? Daily survival analytics powered by CoinGecko API." />
+  <meta property="og:description" content="How long do new Solana tokens live? Survival analytics for Solana launches, updated every 8 hours. Data provided by CoinGecko." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://solana-token-half-life.vercel.app/" />
+  <meta property="og:image" content="https://solana-token-half-life.vercel.app/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Solana Token Half-Life" />
+  <meta name="twitter:description" content="How long do new Solana tokens live? Data provided by CoinGecko." />
+  <meta name="twitter:image" content="https://solana-token-half-life.vercel.app/og.png" />
   <link rel="stylesheet" href="/style.css" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⏳</text></svg>" />
 </head>
@@ -16,11 +25,12 @@
       <div class="brand">Solana Token Half-Life <span>· the Solana token obituary</span></div>
       <nav>
         <a href="#survival">Survival</a>
+        <a href="#causes">Causes</a>
         <a href="#factors">What survives</a>
         <a href="#obituary">Obituary</a>
         <a href="#check">Check a token</a>
-        <a href="#graveyard">Wallet graveyard</a>
-        <a href="#report">Daily report</a>
+        <a href="#graveyard">Wallet</a>
+        <a href="#report">Report</a>
       </nav>
     </header>
 
@@ -36,16 +46,44 @@
       <h2>Survival curves by launch venue</h2>
       <p class="sub">Share of tokens still trading <span class="defn"></span> after each hour since launch. Curves use Kaplan–Meier estimates, so tokens that are too young to judge count as alive only for as long as we have watched them.</p>
       <div class="card">
+        <div class="chart-head">
+          <div class="seg" id="surv-mode" role="group" aria-label="Which tokens to include">
+            <button type="button" data-mode="all" aria-pressed="true">All launches</button>
+            <button type="button" data-mode="active" aria-pressed="false">Only tokens that traded</button>
+          </div>
+          <span class="muted small" id="surv-note">Every launch in the sample, including the stillborn ones that never had a real trading hour (the drop at launch).</span>
+        </div>
         <div class="legend" id="survival-legend"></div>
         <div class="chart" id="survival-chart"></div>
+        <p class="src">Data provided by <a href="https://www.coingecko.com/?utm_source=solana-token-half-life&utm_medium=referral" target="_blank" rel="noopener">CoinGecko</a></p>
       </div>
       <details style="margin-top:10px"><summary class="muted">Show as table (all venues, including those with fewer than 100 tokens)</summary><div class="scroll" id="survival-table"></div></details>
     </section>
 
+    <section id="lifetable">
+      <h2>The longer a token lives, the safer it gets</h2>
+      <p class="sub">Chance that a token still trading at a given age keeps trading for another 24 hours. A brand-new token is a long shot, but every day it survives makes the next one far likelier.</p>
+      <div class="card"><div class="chart" id="lifetable-chart"></div><p class="src">Data provided by <a href="https://www.coingecko.com/?utm_source=solana-token-half-life&utm_medium=referral" target="_blank" rel="noopener">CoinGecko</a></p></div>
+      <details style="margin-top:10px"><summary class="muted">Show as table</summary><div class="scroll" id="lifetable-table"></div></details>
+    </section>
+
+    <section id="causes">
+      <h2>How Solana tokens die</h2>
+      <p class="sub">Every dead token gets one cause of death, read from its hourly trading history and, where CoinGecko tracks them, from its liquidity events.</p>
+      <div class="card">
+        <div class="cause-key" id="causes-legend"></div>
+        <div id="causes-chart"></div>
+        <p class="muted small" id="causes-note" style="margin:14px 0 0"></p>
+        <p class="src">Data provided by <a href="https://www.coingecko.com/?utm_source=solana-token-half-life&utm_medium=referral" target="_blank" rel="noopener">CoinGecko</a></p>
+      </div>
+      <details style="margin-top:10px"><summary class="muted">Show as table</summary><div class="scroll" id="causes-table"></div></details>
+    </section>
+
     <section id="factors">
       <h2>What goes with survival</h2>
-      <p class="sub">Share of tokens still alive 72 hours after launch, by trait. Holders, socials and authorities are read today, after launch, so read these as associations and not as causes.</p>
+      <p class="sub">Share of tokens still alive 72 hours after launch, by trait. The thin line on each bar is the 95% confidence interval. Socials, developer holdings and authorities are read today, after launch, so read these as associations and not as causes.</p>
       <div class="factors" id="factor-grid"></div>
+      <p class="src">Data provided by <a href="https://www.coingecko.com/?utm_source=solana-token-half-life&utm_medium=referral" target="_blank" rel="noopener">CoinGecko</a></p>
     </section>
 
     <section id="obituary">
@@ -56,6 +94,7 @@
       <div class="card scroll" id="fast-table"></div>
       <h2 style="margin-top:34px;font-size:20px">Survivors: still trading after 3+ days</h2>
       <div class="card scroll" id="surv-table"></div>
+      <p class="src">Data provided by <a href="https://www.coingecko.com/?utm_source=solana-token-half-life&utm_medium=referral" target="_blank" rel="noopener">CoinGecko</a></p>
     </section>
 
     <section id="check">
@@ -92,14 +131,17 @@
     <section id="method">
       <h2>Method</h2>
       <div class="card muted" id="method-body">
-        <p>Every day a GitHub Action samples Solana pools by launch venue and launch hour with the CoinGecko pool megafilter. It then downloads the hourly trading history of each pool (CoinGecko onchain OHLCV) and adds token information from CoinGecko: socials, holder concentration and GT score. It also reads each token's mint account directly from Solana: mint authority, freeze authority, supply and token program.</p>
-        <p>A token is <b>alive</b> in an hour when its pool trades at least <span class="defn-usd">$500</span>. It is <b>dead</b> after <span class="defn-h">24</span> hours with no such hour. Lifespan runs from pool creation to the end of the last alive hour. Survival is estimated with Kaplan–Meier curves so that young tokens are not counted as dead. Each venue is sampled in equal hourly windows, so compare venues with each other and do not add them up into one market total.</p>
+        <p><b>Sampling.</b> Every 8 hours a GitHub Action samples new Solana pools by launch venue and launch hour with the CoinGecko pool megafilter. Each venue is sampled in equal hourly windows, so compare venues with each other and do not add them up into one market total.</p>
+        <p><b>Lifecycle.</b> For each token we download hourly OHLCV from CoinGecko for its launch pool and for the token as a whole (its most liquid pool), and merge them hour by hour, so a token that migrates from a bonding curve to an AMM is not counted as dead. A token is <b>alive</b> in an hour when it trades at least <span class="defn-usd">$500</span>. It is <b>dead</b> after <span class="defn-h">24</span> hours with no such hour. Lifespan runs from pool creation to the end of the last alive hour.</p>
+        <p><b>Statistics.</b> Survival is estimated with Kaplan–Meier curves, so tokens that are too young to judge are never counted as dead. Confidence intervals use Greenwood's formula. The life table divides the curve by itself: the chance of surviving from age a to a + 24 h is S(a + 24) / S(a).</p>
+        <p><b>Causes of death.</b> Stillborn: never a $500 hour. Liquidity pulled: at least $1k of liquidity removed from 1 hour before to 1 hour after the last real trading hour (CoinGecko liquidity events, available for PumpSwap and Meteora DAMM v2). Crashed: a fall of 70% or more within one hour in the final 6 hours of trading. Bled out: ended 90% or more below its peak without a single crash. Faded away: everything else.</p>
+        <p><b>Onchain checks.</b> Each token's mint account is read directly from Solana: mint authority, freeze authority, supply and token program. Peak valuations use that onchain supply and are only kept when real volume stands behind them. Broken or spoofed pools (impossible valuations or 100x one-hour jumps) and pools opened for tokens that were already trading elsewhere are left out.</p>
         <p>Not financial advice. Code, data and reports are open source.</p>
       </div>
     </section>
 
     <footer>
-      <div class="attr">Data by <a href="https://www.coingecko.com/en/api?utm_source=solana-token-half-life&utm_medium=referral" target="_blank" rel="noopener">CoinGecko API</a> · Onchain data from Solana mainnet</div>
+      <div class="attr">Data provided by <a href="https://www.coingecko.com/?utm_source=solana-token-half-life&utm_medium=referral" target="_blank" rel="noopener">CoinGecko</a> · Powered by <a href="https://www.coingecko.com/en/api/?utm_source=solana-token-half-life&utm_medium=referral" target="_blank" rel="noopener">CoinGecko API</a> · Onchain account data from Solana mainnet</div>
       <div style="margin-top:6px">Open source on <a href="https://github.com/JoseCuervo92008/solana-token-half-life">GitHub</a>. Built for the Long Tail hackathon on Superteam Earn.</div>
     </footer>
   </div>

@@ -30,6 +30,8 @@ jobs:
           COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
           SOLANA_RPC_URL: ${{ secrets.SOLANA_RPC_URL }}
           AGE_STEP_H: ${{ github.event.inputs.age_step_h || '24' }}
+          AGE_MAX_H: '336'
+          COINGECKO_RPM: '450'
         run: node scripts/collect.mjs
       - name: Analyze and write report
         run: node scripts/analyze.mjs > /dev/null

@@ -61,7 +61,7 @@ export default async function handler(req, res) {
       },
       truncated,
       tokens,
-      attribution: 'Data by CoinGecko API',
+      attribution: 'Data provided by CoinGecko (https://www.coingecko.com)',
     });
   } catch (e) {
     return res.status(502).json({ error: e.message });

@@ -5,23 +5,30 @@
 // 2. Pull hourly OHLCV for every sampled pool and compute its lifecycle (lib/lifecycle.js).
 // 3. Enrich each token with CoinGecko token info (socials, holder concentration, GT score)
 //    and with the mint account read directly from Solana (mint/freeze authority, token program).
+// 4. For dead tokens on venues where CoinGecko tracks liquidity events (PumpSwap, Meteora DAMM v2),
+//    fetch liquidity removals so the analysis can tell a rug pull from a crash or a fade.
 //
 // Usage: COINGECKO_API_KEY=... node scripts/collect.mjs
-// Env knobs: AGE_MAX_H (240), AGE_STEP_H (6), AGE_OFFSET_H (auto), PAGES (1), DEXES, MAX_REFRESH (6000)
+// Env knobs: AGE_MIN_H (1), AGE_MAX_H (336), AGE_STEP_H (24), AGE_OFFSET_H (auto), PAGES (1), DEXES, MAX_REFRESH (8000)
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { makeClient, megafilterPools, poolOhlcvHourly, tokenOhlcvHourly, mergeCandles, tokenInfo, stripId } from '../lib/coingecko.js';
+import {
+  makeClient, megafilterPools, poolOhlcvHourly, tokenOhlcvHourly, mergeCandles, tokenInfo, stripId,
+  liquidityRemovals, LIQUIDITY_EVENT_DEXES,
+} from '../lib/coingecko.js';
 import { getMints } from '../lib/solana.js';
 import { lifecycle } from '../lib/lifecycle.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const DB_PATH = path.join(ROOT, 'data', 'pools.json');
 
-const AGE_MAX_H = Number(process.env.AGE_MAX_H || 240);
-const AGE_STEP_H = Number(process.env.AGE_STEP_H || 6);
+const AGE_MIN_H = Number(process.env.AGE_MIN_H || 1);
+const AGE_MAX_H = Number(process.env.AGE_MAX_H || 336);
+const AGE_STEP_H = Number(process.env.AGE_STEP_H || 24);
 const PAGES = Number(process.env.PAGES || 1);
-const MAX_REFRESH = Number(process.env.MAX_REFRESH || 6000);
+const MAX_REFRESH = Number(process.env.MAX_REFRESH || 8000);
+const LIFE_VERSION = 4; // bump to recompute every pool's lifecycle
 // Rotate the sampled hour each run so repeated runs cover different launch hours.
 const AGE_OFFSET_H = process.env.AGE_OFFSET_H != null
   ? Number(process.env.AGE_OFFSET_H)
@@ -35,12 +42,18 @@ const DEXES = (process.env.DEXES || [
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 
 function loadDb() {
-  try { return JSON.parse(fs.readFileSync(DB_PATH, 'utf8')); } catch { return { version: 1, pools: {} }; }
+  // Start fresh only when there is no file yet. A file that fails to parse stops the run,
+  // so a damaged file can never be silently replaced by an empty database.
+  if (!fs.existsSync(DB_PATH)) return { version: 1, pools: {} };
+  return JSON.parse(fs.readFileSync(DB_PATH, 'utf8'));
 }
 function saveDb(db) {
   fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
   db.updatedAt = new Date().toISOString();
-  fs.writeFileSync(DB_PATH, JSON.stringify(db));
+  // Write to a temporary file and rename it, so an interrupted run never leaves half a file.
+  const tmp = `${DB_PATH}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(db));
+  fs.renameSync(tmp, DB_PATH);
 }
 
 async function listDexes(cg) {
@@ -66,7 +79,7 @@ async function main() {
 
   const jobs = [];
   for (const dex of dexes) {
-    for (let a = 1 + AGE_OFFSET_H; a < AGE_MAX_H; a += AGE_STEP_H) {
+    for (let a = AGE_MIN_H + AGE_OFFSET_H; a < AGE_MAX_H; a += AGE_STEP_H) {
       for (let page = 1; page <= PAGES; page++) jobs.push({ dex, minAgeH: a, maxAgeH: a + 1, page });
     }
   }
@@ -105,7 +118,7 @@ async function main() {
   // ---- 2. lifecycle from hourly OHLCV ----
   const toRefresh = Object.values(db.pools)
     .filter((p) => {
-      if (!p.life || p.v !== 2) return true;
+      if (!p.life || p.v !== LIFE_VERSION) return true;
       // Dead tokens are checked once more a day later (to catch revivals), then left alone.
       if (p.life.event === 1 && p.checkedAt - (p.life.diedAt || 0) > 48 * 3600) return false;
       if (now - (p.checkedAt || 0) < 10 * 3600) return false;
@@ -125,7 +138,7 @@ async function main() {
       const candles = mergeCandles(poolC, tokenC).filter((c) => c.t + 3600 > p.createdAt);
       // A pool opened for a token that already traded elsewhere is not a launch.
       p.priorActivity = tokenC.some((c) => c.t < p.createdAt - 2 * 3600 && c.v >= 100);
-      p.v = 2;
+      p.v = LIFE_VERSION;
       p.life = lifecycle(candles, p.createdAt, now);
       p.peakFdvUsd = estimatePeakFdv(p, candles);
       p.checkedAt = now;
@@ -172,7 +185,21 @@ async function main() {
   }));
   saveDb(db);
 
-  // ---- 4. Solana onchain mint accounts ----
+  // ---- 4. liquidity removals for dead tokens (rug-pull detection) ----
+  const needLiq = Object.values(db.pools).filter((p) => p.life?.event === 1 && p.life.activeHours > 0
+    && LIQUIDITY_EVENT_DEXES.has(p.dex) && !p.liqAt);
+  log(`liquidity events for ${needLiq.length} dead pools`);
+  done = 0;
+  await Promise.all(needLiq.map(async (p) => {
+    try {
+      p.liqRemovals = (await liquidityRemovals(cg, p.pool)).slice(0, 30);
+      p.liqAt = now;
+    } catch (e) { log('liquidity', p.pool, e.message); }
+    if (++done % 500 === 0) { log(`  liquidity ${done}/${needLiq.length}`); saveDb(db); }
+  }));
+  saveDb(db);
+
+  // ---- 5. Solana onchain mint accounts ----
   const needChain = [...new Set(Object.values(db.pools).filter((p) => p.mint && !p.chain).map((p) => p.mint))];
   log(`solana mint accounts for ${needChain.length} tokens`);
   try {

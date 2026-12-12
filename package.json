@@ -5,7 +5,7 @@
   "type": "module",
   "private": true,
   "license": "MIT",
-  "engines": { "node": ">=20" },
+  "engines": { "node": ">=22" },
   "scripts": {
     "collect": "node --env-file-if-exists=.env scripts/collect.mjs",
     "analyze": "node scripts/analyze.mjs",

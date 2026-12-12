@@ -61,7 +61,7 @@ git clone https://github.com/JoseCuervo92008/solana-token-half-life
 cd solana-token-half-life
 cp .env.example .env        # add your COINGECKO_API_KEY
 npm run collect             # sample launches, download OHLCV, token info and mint accounts
-npm run analyze             # write public/data/summary.json and reports/YYYY-MM-DD.md
+npm run analyze             # write public/stats/summary.json and reports/YYYY-MM-DD.md
 npm run dev                 # open http://localhost:3000
 ```
 

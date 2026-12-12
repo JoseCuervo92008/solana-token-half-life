@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Turns data/pools.json into the dashboard dataset (public/data/summary.json)
-// and a daily written report ("The Solana Token Obituary") in reports/ and public/data/.
+// Turns data/pools.json into the dashboard dataset (public/stats/summary.json)
+// and a daily written report ("The Solana Token Obituary") in reports/ and public/stats/.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -170,15 +170,15 @@ const summary = {
   survivors,
 };
 
-fs.mkdirSync(path.join(ROOT, 'public', 'data'), { recursive: true });
-fs.writeFileSync(path.join(ROOT, 'public', 'data', 'summary.json'), JSON.stringify(summary, null, 1));
+fs.mkdirSync(path.join(ROOT, 'public', 'stats'), { recursive: true });
+fs.writeFileSync(path.join(ROOT, 'public', 'stats', 'summary.json'), JSON.stringify(summary, null, 1));
 
 // ---- written report ----
 const md = report(summary);
 const day = summary.generatedAt.slice(0, 10);
 fs.mkdirSync(path.join(ROOT, 'reports'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'reports', `${day}.md`), md);
-fs.writeFileSync(path.join(ROOT, 'public', 'data', 'latest-report.md'), md);
+fs.writeFileSync(path.join(ROOT, 'public', 'stats', 'latest-report.md'), md);
 console.log(md);
 
 function report(s) {

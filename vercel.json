@@ -3,6 +3,6 @@
   "outputDirectory": "public",
   "functions": { "api/*.js": { "maxDuration": 30 } },
   "headers": [
-    { "source": "/data/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=300" }] }
+    { "source": "/stats/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=300" }] }
   ]
 }

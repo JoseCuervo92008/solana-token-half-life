@@ -37,6 +37,6 @@ jobs:
         run: |
           git config user.name "half-life-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data public/data reports
+          git add data public/stats reports
           git diff --cached --quiet || git commit -m "data: update $(date -u +'%Y-%m-%d %H:%M UTC')"
           git push

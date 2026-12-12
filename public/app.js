@@ -19,7 +19,7 @@ let SUMMARY = null;
 
 async function main() {
   try {
-    SUMMARY = await fetch('/data/summary.json', { cache: 'no-cache' }).then((r) => r.json());
+    SUMMARY = await fetch('/stats/summary.json', { cache: 'no-cache' }).then((r) => r.json());
   } catch {
     $('#meta').textContent = 'Could not load data.';
     return;
@@ -150,7 +150,7 @@ function renderTables(s) {
 // ---------- report ----------
 async function renderReport() {
   try {
-    const md = await fetch('/data/latest-report.md', { cache: 'no-cache' }).then((r) => r.text());
+    const md = await fetch('/stats/latest-report.md', { cache: 'no-cache' }).then((r) => r.text());
     $('#report-body').innerHTML = mdToHtml(md);
   } catch { $('#report-body').textContent = 'Report not available yet.'; }
 }

@@ -2,12 +2,12 @@ name: Update data and daily report
 
 on:
   schedule:
-    - cron: '17 */6 * * *'   # every 6 hours
+    - cron: '17 */8 * * *'   # every 8 hours
   workflow_dispatch:
     inputs:
       age_step_h:
         description: 'Sample every N hours of launch age'
-        default: '6'
+        default: '24'
 
 permissions:
   contents: write
@@ -29,7 +29,7 @@ jobs:
         env:
           COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
           SOLANA_RPC_URL: ${{ secrets.SOLANA_RPC_URL }}
-          AGE_STEP_H: ${{ github.event.inputs.age_step_h || '6' }}
+          AGE_STEP_H: ${{ github.event.inputs.age_step_h || '24' }}
         run: node scripts/collect.mjs
       - name: Analyze and write report
         run: node scripts/analyze.mjs > /dev/null

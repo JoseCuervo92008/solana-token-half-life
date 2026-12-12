@@ -15,7 +15,7 @@
 3. **The obituary.** The biggest tokens that died this week, the fastest collapses and the survivors.
 4. **Check a token.** Paste any Solana mint and see where it is in its life: age, trading hours, drawdown from its peak, holder concentration, authorities read from Solana, and how often tokens like it survive the next 24 hours.
 5. **Wallet graveyard.** Connect Phantom, Solflare or Backpack, or paste an address. It lists every token in the wallet as alive, dying, dead or never listed, with the value stuck in each, and gives you a one-click post to share on X.
-6. **Automatic daily report.** A GitHub Action collects data every 6 hours, recomputes everything and writes a Markdown report to `reports/YYYY-MM-DD.md`. The dashboard shows the latest one.
+6. **Automatic daily report.** A GitHub Action collects data every 8 hours, recomputes everything and writes a Markdown report to `reports/YYYY-MM-DD.md`. The dashboard shows the latest one.
 
 ![Survival curves](docs/screenshot-survival.png)
 ![Wallet graveyard](docs/screenshot-graveyard.png)
@@ -25,7 +25,8 @@
 - A token is **alive** in an hour when its pool trades at least **$500** in that hour.
 - A token is **dead** after **24 hours** with no alive hour. Its **lifespan** runs from pool creation to the end of its last alive hour.
 - Tokens that are still inside the 24-hour window are **censored**: we don't know yet whether they will die. Survival is estimated with the **Kaplan–Meier** method, which handles censoring correctly, so young tokens are never counted as dead.
-- Each venue is sampled in equal hourly windows (up to 20 pools per venue per launch hour, at every sixth hour of age up to 10 days). Compare venues with each other and do not add them up into one market total.
+- Each venue is sampled in equal hourly windows: up to 20 pools per venue per launch hour, across launch ages up to 10 days, rotating the sampled hours on every run. Compare venues with each other and do not add them up into one market total.
+- Broken or spoofed pools (implied valuations above $2B, or a 100x jump within one hour on an established pool) are left out and counted in the report.
 - Holders, socials and authorities are read after launch, so the "what goes with survival" section shows associations and not causes.
 
 Both thresholds can be changed with `ACTIVE_VOLUME_USD` and `DEATH_SILENCE_H`.
@@ -69,7 +70,7 @@ For a quick first run, set `AGE_STEP_H=24` to sample fewer launch hours.
 ### Deploy
 
 - **Website and API:** import the repository into [Vercel](https://vercel.com). It serves `public/` as the site and `api/*.js` as serverless functions. Add `COINGECKO_API_KEY` (and optionally `SOLANA_RPC_URL`) as environment variables.
-- **Daily data:** add `COINGECKO_API_KEY` as a GitHub Actions secret. [`.github/workflows/update.yml`](.github/workflows/update.yml) runs every 6 hours and commits the new data and report. Each commit redeploys the site.
+- **Daily data:** add `COINGECKO_API_KEY` as a GitHub Actions secret. [`.github/workflows/update.yml`](.github/workflows/update.yml) runs every 8 hours and commits the new data and report. Each commit redeploys the site.
 
 API keys are only read from environment variables and are never committed.
 

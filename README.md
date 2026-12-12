@@ -2,11 +2,21 @@
 
 **How long does a new Solana token live?** Solana Token Half-Life follows thousands of new Solana tokens from their first trade to their last. It measures how many die and how fast, and what the survivors have in common. Every day it publishes the results as a live dashboard and a written report, *The Solana Token Obituary*.
 
-- **Live dashboard:** _link added after deploy_
+- **Live dashboard:** https://solana-token-half-life.vercel.app
 - **Daily reports:** [`reports/`](reports/)
 - **Demo video:** _link added after recording_
 
 ![Dashboard](docs/screenshot-hero.png)
+
+## First findings (6,092 Solana launches, 2–12 December 2026)
+
+- **Only 1 in 16 new Solana tokens is still trading a day after launch** (6.1%). After 7 days: 1.6%.
+- **34% never have a single hour with $500 of trading.** They are dead on arrival.
+- **Graduating helps:** tokens that completed their launchpad bonding curve are almost 3x as likely to be alive after 3 days (6.4% vs 2.3%).
+- **The more the developer still holds, the faster the token dies:** 3.7% alive at 72h when the developer holds nothing, 1.4% when they hold more than 20%.
+- **Size is no shield:** of tokens that touched a $1M valuation, only 35% are still trading 3 days later.
+
+The numbers update automatically every 8 hours on the dashboard and in [`reports/`](reports/).
 
 ## What it does
 
@@ -18,6 +28,7 @@
 6. **Automatic daily report.** A GitHub Action collects data every 8 hours, recomputes everything and writes a Markdown report to `reports/YYYY-MM-DD.md`. The dashboard shows the latest one.
 
 ![Survival curves](docs/screenshot-survival.png)
+![What goes with survival](docs/screenshot-factors.png)
 ![Wallet graveyard](docs/screenshot-graveyard.png)
 
 ## Definitions

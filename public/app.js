@@ -8,7 +8,7 @@ const hrs = (h) => h == null ? '—' : h < 1 ? '< 1 h' : h < 48 ? `${(+h).toFixe
 const ago = (ts) => hrs((Date.now() / 1000 - ts) / 3600);
 
 // Colour follows the venue, never its rank.
-const VENUE_SLOT = ['pumpswap', 'pump-fun', 'raydium-launchlab', 'meteora-dbc', 'raydium', 'meteora-damm-v2', 'meteora', 'letsbonk-fun', 'bags-fm'];
+const VENUE_SLOT = ['pumpswap', 'pump-fun', 'raydium-launchlab', 'meteora-dbc', 'raydium', 'meteora-damm-v2', 'bags-fm', 'letsbonk-fun', 'meteora'];
 const venueColor = (dex) => `var(--s${(VENUE_SLOT.indexOf(dex) % 8 + 8) % 8 + 1})`;
 const SHORT = {
   pumpswap: 'PumpSwap', 'pump-fun': 'Pump.fun curve', 'letsbonk-fun': 'LetsBonk', 'bags-fm': 'Bags', 'raydium-launchlab': 'LaunchLab', 'meteora-dbc': 'Meteora DBC',
@@ -55,7 +55,8 @@ function renderHero(s) {
 // ---------- survival line chart ----------
 function renderSurvival(s) {
   const el = $('#survival-chart');
-  const venues = s.venues;
+  // Plot venues with at least 100 tokens (max 8 colours); the table below lists them all.
+  const venues = s.venues.filter((v) => v.n >= 100).slice(0, 8);
   const W = 1000, Hh = 420, m = { l: 48, r: 130, t: 12, b: 40 };
   const tMax = Math.max(24, ...venues.flatMap((v) => v.curve.filter((p) => p.s != null).map((p) => p.t)));
   const xs = (t) => m.l + Math.sqrt(t / tMax) * (W - m.l - m.r);
@@ -102,7 +103,7 @@ function renderSurvival(s) {
     for (const t of grid) if (Math.abs(xs(t) - px) < Math.abs(xs(best) - px)) best = t;
     xh.setAttribute('x1', xs(best)); xh.setAttribute('x2', xs(best)); xh.style.display = '';
     const rows = venues.map((v) => ({ v, s: v.curve.find((p) => p.t === best)?.s })).filter((x) => x.s != null).sort((a, b) => b.s - a.s);
-    tip.innerHTML = `<b>${best < 48 ? best + ' hours' : best / 24 + ' days'} after launch</b>` + rows.map((x) => `<div class="row"><span><span class="sw" style="background:${venueColor(x.v.dex)}"></span>${esc(SHORT[x.v.dex] || x.v.dex)}</span><span>${pct(x.s, 1)}</span></div>`).join('');
+    tip.innerHTML = `<b>${best === 1 ? '1 hour' : best < 48 ? best + ' hours' : best / 24 + ' days'} after launch</b>` + rows.map((x) => `<div class="row"><span><span class="sw" style="background:${venueColor(x.v.dex)}"></span>${esc(SHORT[x.v.dex] || x.v.dex)}</span><span>${pct(x.s, 1)}</span></div>`).join('');
     tip.style.display = 'block';
     const left = (xs(best) / W) * r.width;
     tip.style.left = `${left + (left > r.width * 0.6 ? -tip.offsetWidth - 12 : 12)}px`;
@@ -112,7 +113,7 @@ function renderSurvival(s) {
 
   // table view
   $('#survival-table').innerHTML = `<table><thead><tr><th>Venue</th><th class="num">Tokens</th><th class="num">Median life</th><th class="num">1h</th><th class="num">6h</th><th class="num">24h</th><th class="num">72h</th><th class="num">7d</th></tr></thead><tbody>${
-    venues.map((v) => `<tr><td>${esc(v.label)}</td><td class="num">${v.n}</td><td class="num">${hrs(v.medianH)}</td><td class="num">${pct(v.s1, 1)}</td><td class="num">${pct(v.s6, 1)}</td><td class="num">${pct(v.s24, 1)}</td><td class="num">${pct(v.s72, 1)}</td><td class="num">${pct(v.s168, 1)}</td></tr>`).join('')
+    s.venues.map((v) => `<tr><td>${esc(v.label)}</td><td class="num">${v.n}</td><td class="num">${hrs(v.medianH)}</td><td class="num">${pct(v.s1, 1)}</td><td class="num">${pct(v.s6, 1)}</td><td class="num">${pct(v.s24, 1)}</td><td class="num">${pct(v.s72, 1)}</td><td class="num">${pct(v.s168, 1)}</td></tr>`).join('')
   }</tbody></table>`;
 }
 

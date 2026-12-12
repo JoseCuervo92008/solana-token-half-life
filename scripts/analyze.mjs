@@ -226,7 +226,7 @@ function report(s) {
     L.push('');
   }
   L.push('---');
-  L.push(`Method: a token is alive in an hour when its pool trades at least $${s.definitions.activeVolumeUsd}. It is dead after ${s.definitions.deathSilenceH} hours without such an hour. Survival is estimated with Kaplan–Meier curves so that young tokens are not counted as dead. ${s.sample.excludedAnomalous} broken or spoofed pools (impossible valuations or 100x one-hour jumps) were left out. Not financial advice.`);
+  L.push(`Method: a token is alive in an hour when its pool trades at least $${s.definitions.activeVolumeUsd}. It is dead after ${s.definitions.deathSilenceH} hours without such an hour. Survival is estimated with Kaplan–Meier curves so that young tokens are not counted as dead. ${s.sample.excludedAnomalous} broken or spoofed pools (impossible valuations or 100x one-hour jumps) were left out, and so were ${s.sample.excludedNotLaunches} pools opened for tokens that were already trading elsewhere. Not financial advice.`);
   return L.join('\n') + '\n';
 }
 

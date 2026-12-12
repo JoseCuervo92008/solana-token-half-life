@@ -37,7 +37,12 @@ async function main() {
 function renderHero(s) {
   const h = s.headline;
   if (h.medianLifespanH != null) {
-    $('#headline').innerHTML = `Half of all new Solana tokens are dead within <b>${esc(hrs(h.medianLifespanH))}</b>.`;
+    $('#headline').innerHTML = h.medianLifespanH < 1
+      ? 'Half of all new Solana tokens are <b>dead within an hour</b>.'
+      : `Half of all new Solana tokens are dead within <b>${esc(hrs(h.medianLifespanH))}</b>.`;
+    if (h.medianLifespanActiveH != null) {
+      $('#lede').innerHTML = `Even among tokens that see real trading, the median lifespan is just <b>${esc(hrs(h.medianLifespanActiveH))}</b>. We follow thousands of new Solana tokens from their first trade to their last, measure how fast they die and look at what the survivors have in common.`;
+    }
   }
   $('#meta').innerHTML = `${s.sample.tokens.toLocaleString('en-US')} token launches tracked · ${s.sample.deaths.toLocaleString('en-US')} confirmed dead · updated ${esc(new Date(s.generatedAt).toUTCString().replace(':00 GMT', ' UTC'))} · Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a>`;
   const tiles = [
@@ -280,7 +285,7 @@ async function scanWallet(owner) {
       <div class="tile"><div class="k">Tokens held</div><div class="v">${T.tokens}</div><div class="d">${j.truncated ? 'first 300 shown' : 'fungible tokens'}</div></div>
       <div class="tile"><div class="k">Dead or never listed</div><div class="v">${T.dead + T.ghost}</div><div class="d">${pct(deadShare)} of the wallet</div></div>
       <div class="tile"><div class="k">Value still alive</div><div class="v">${usd(T.valueAlive)}</div><div class="d">${T.alive} tokens</div></div>
-      <div class="tile"><div class="k">Value stuck in dying tokens</div><div class="v">${usd(T.valueDying + T.valueDead)}</div><div class="d">${T.dying} dying · ${T.dead} dead</div></div>
+      <div class="tile"><div class="k">Paper value in dying or dead tokens</div><div class="v">${usd(T.valueDying + T.valueDead)}</div><div class="d">${T.dying} dying · ${T.dead} dead</div></div>
     </div>
     <p><a class="share" target="_blank" rel="noopener" href="https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(location.origin)}">Share your graveyard on X</a></p>
     <div class="scroll"><table><thead><tr><th>Token</th><th>Status</th><th class="num">Value</th><th class="num">24h volume</th><th class="num">Liquidity</th><th>Why</th></tr></thead><tbody>${

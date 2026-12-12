@@ -1,0 +1,15 @@
+{
+  "name": "solana-token-half-life",
+  "version": "1.0.0",
+  "description": "How long do new Solana tokens live? Survival analytics for Solana launches, powered by CoinGecko API.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "collect": "node --env-file-if-exists=.env scripts/collect.mjs",
+    "analyze": "node scripts/analyze.mjs",
+    "update": "npm run collect && npm run analyze",
+    "dev": "node --env-file-if-exists=.env scripts/dev.mjs"
+  }
+}

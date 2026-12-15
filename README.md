@@ -3,7 +3,7 @@
 **How long does a new Solana token live?** Solana Token Half-Life follows thousands of new Solana tokens from their first trade to their last. It measures how many die, how fast and why, and what the survivors have in common. The results are published as a live dashboard, a token checker, a wallet graveyard and an automatic report, *The Solana Token Obituary*, refreshed every 8 hours.
 
 - **Live dashboard:** https://solana-token-half-life.vercel.app
-- **Demo video:** https://solana-token-half-life.vercel.app/demo.mp4
+- **Demo video:** https://youtu.be/neMvFE9gQWY · also on the dashboard: https://solana-token-half-life.vercel.app/demo.mp4
 - **Reports:** [`reports/`](reports/)
 
 **Who it's for:** anyone about to buy a freshly launched Solana token and wondering how long it is likely to last, and analysts and media covering Solana launchpads who need hard numbers on how launches end. Built from scratch for the CoinGecko Long Tail track in December 2026.

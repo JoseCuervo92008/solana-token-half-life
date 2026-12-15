@@ -117,7 +117,7 @@ button:disabled { opacity: .6; cursor: default; }
 .report table { margin: 8px 0; }
 
 footer { color: var(--text-secondary); font-size: 13px; padding: 30px 0 50px; border-top: 1px solid var(--grid); margin-top: 60px; }
-.attr { display: inline-flex; align-items: center; gap: 6px; }
+.attr { display: block; }
 
 .small { font-size: 12px; }
 .chart-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 8px; }
@@ -158,3 +158,9 @@ footer { color: var(--text-secondary); font-size: 13px; padding: 30px 0 50px; bo
 .src { margin: 12px 0 0; font-size: 12px; color: var(--text-secondary); }
 .src a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .factors + .src, .card + .src { margin-top: 10px; }
+/* demo video link in the hero */
+.demo-link { margin: 14px 0 0; }
+.demo-link a { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--text-primary);
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: 999px; padding: 7px 15px; text-decoration: none; }
+.demo-link a:hover { border-color: var(--accent); }
+.demo-link span { color: var(--accent); font-size: 11px; }

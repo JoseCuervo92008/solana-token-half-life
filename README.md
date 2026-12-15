@@ -3,23 +3,23 @@
 **How long does a new Solana token live?** Solana Token Half-Life follows thousands of new Solana tokens from their first trade to their last. It measures how many die, how fast and why, and what the survivors have in common. The results are published as a live dashboard, a token checker, a wallet graveyard and an automatic report, *The Solana Token Obituary*, refreshed every 8 hours.
 
 - **Live dashboard:** https://solana-token-half-life.vercel.app
-- **Demo video:** _link added after upload_
+- **Demo video:** https://solana-token-half-life.vercel.app/demo.mp4
 - **Reports:** [`reports/`](reports/)
 
 **Who it's for:** anyone about to buy a freshly launched Solana token and wondering how long it is likely to last, and analysts and media covering Solana launchpads who need hard numbers on how launches end. Built from scratch for the CoinGecko Long Tail track in December 2026.
 
 ![Dashboard](docs/screenshot-hero.png)
 
-## Findings (15,202 Solana launches, 28 November – 12 December 2026)
+## Findings (17,084 Solana launches, 28 November – 14 December 2026)
 
-- **Only 1 in 15 new Solana tokens is still trading a day after launch** (6.6%). After 7 days: 2.0%.
-- **34% are stillborn:** they never have a single hour with $500 of trading.
-- **The odds flip for the few that make it:** a brand-new token has a 6.6% chance of trading for another day. One that has already survived its first day has a 76% chance. Once a token survives its first day, its half-life is about 3.2 days.
-- **Most dead tokens simply fade away:** of the tokens that traded for real and then died, 62% faded as buyers left, 27% had their liquidity pulled (visible on two venues only) and 8% crashed 70% or more within a single hour at the end.
-- **Where pulled liquidity can be seen, it dominates:** on PumpSwap and Meteora DAMM v2, 63% of the tokens that traded for real and then died had at least $1k of liquidity removed within an hour of their last real trading hour.
-- **Graduating helps:** tokens that completed their launchpad bonding curve are 2.2x as likely to be alive after 3 days (7.1% vs 3.1%).
-- **Big developer stakes go with shorter lives:** 4.5% alive at 72h when the developer holds nothing, at most 1.9% when they still hold 5% or more.
-- **Size is no shield:** of the 87 tokens that touched a $1M valuation, only 30% are still trading 3 days later.
+- **Only 1 in 20 new Solana tokens is still trading a day after launch** (5.0%). After 7 days: 1.5%. After 14 days: 0.3%.
+- **35% are stillborn:** they never have a single hour with $500 of trading.
+- **The odds flip for the few that make it:** a brand-new token has a 5.0% chance of trading for another day. One that has already survived its first day has a 75% chance. Once a token survives its first day, its half-life is about 3.1 days.
+- **Most dead tokens simply fade away:** of the tokens that traded for real and then died, 62% faded as buyers left, 27% had their liquidity pulled (visible on two venues only) and 7% crashed 70% or more within a single hour at the end.
+- **Where pulled liquidity can be seen, it dominates:** on PumpSwap and Meteora DAMM v2, 64% of the tokens that traded for real and then died had at least $1k of liquidity removed within an hour of their last real trading hour.
+- **Graduating helps:** tokens that completed their launchpad bonding curve are 2.5x as likely to be alive after 3 days (5.6% vs 2.2%).
+- **Big developer stakes go with shorter lives:** 3.6% alive at 72h when the developer holds nothing, at most 0.6% when they still hold 5% or more.
+- **Size is no shield:** of the 100 tokens that touched a $1M valuation, only 24% are still trading 3 days later.
 
 The dashboard and [`reports/`](reports/) update automatically every 8 hours, so these numbers move with the market.
 

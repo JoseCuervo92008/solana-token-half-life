@@ -1,33 +1,33 @@
-# The Solana Token Obituary — 2026-12-21
+# The Solana Token Obituary — 2026-12-22
 
-*An automatic daily report from Solana Token Half-Life. 23,010 Solana token launches tracked across 9 launch venues, 22,768 confirmed dead. Data provided by [CoinGecko](https://www.coingecko.com/?utm_source=solana-token-half-life&utm_medium=referral).*
+*An automatic daily report from Solana Token Half-Life. 23,198 Solana token launches tracked across 9 launch venues, 23,015 confirmed dead. Data provided by [CoinGecko](https://www.coingecko.com/?utm_source=solana-token-half-life&utm_medium=referral).*
 
 ## Today in numbers
 
 **Only 1 in 22 new Solana tokens is still trading a day after launch.**
 
-- Still trading after 24 hours: **4.6%**. After 3 days: **2.8%**. After 7 days: **1.3%**. After 14 days: **0.3%**.
-- Never had a single hour with $500 of trading: **36.5%**.
+- Still trading after 24 hours: **4.5%**. After 3 days: **2.7%**. After 7 days: **1.3%**. After 14 days: **0.3%**.
+- Never had a single hour with $500 of trading: **36.6%**.
 - Half-life once a token survives its first day: **2.9 days**.
-- A token that survives day one has a **73.5%** chance of surviving day two (vs **4.6%** at launch).
-- Tokens that touched a $1M valuation: 141. Still alive after 3 days: **19.8%**.
+- A token that survives day one has a **73.3%** chance of surviving day two (vs **4.5%** at launch).
+- Tokens that touched a $1M valuation: 142. Still alive after 3 days: **19.9%**.
 
 ## The longer a token lives, the safer it gets
 
 | Age | Chance of surviving the next 24 hours | Tokens alive at that age |
 |---|---:|---:|
-| At launch | 4.6% | 23,010 |
-| 1 hour | 28.6% | 4,003 |
-| 6 hours | 60.9% | 1,520 |
-| 1 day | 73.5% | 1,034 |
-| 2 days | 81.5% | 755 |
-| 3 days | 82.0% | 614 |
-| 5 days | 85.3% | 403 |
-| 7 days | 81.5% | 276 |
+| At launch | 4.5% | 23,198 |
+| 1 hour | 28.5% | 4,026 |
+| 6 hours | 60.6% | 1,531 |
+| 1 day | 73.3% | 1,038 |
+| 2 days | 81.5% | 758 |
+| 3 days | 82.1% | 618 |
+| 5 days | 85.4% | 405 |
+| 7 days | 81.6% | 278 |
 
 ## Cause of death
 
-Of 22,768 dead tokens: Stillborn **36.7%** · Liquidity pulled **17.2%** (only visible on PumpSwap and Meteora DAMM v2) · Crashed **4.4%** · Bled out **2.3%** · Faded away **39.5%**.
+Of 23,015 dead tokens: Stillborn **36.7%** · Liquidity pulled **17.1%** (only visible on PumpSwap and Meteora DAMM v2) · Crashed **4.4%** · Bled out **2.3%** · Faded away **39.5%**.
 
 On PumpSwap and Meteora DAMM v2, where CoinGecko tracks liquidity events, **64.6%** of the tokens that traded for real and then died had their liquidity pulled within an hour of their last real trading hour.
 
@@ -35,37 +35,37 @@ On PumpSwap and Meteora DAMM v2, where CoinGecko tracks liquidity events, **64.6
 
 | Venue | Tokens | Alive at 24h | Alive at 72h | Alive at 7d | Stillborn |
 |---|---:|---:|---:|---:|---:|
-| Pump.fun bonding curve | 8958 | 4.1% | 2.4% | 1.0% | 52.2% |
-| PumpSwap pools | 5107 | 8.1% | 4.9% | 2.4% | 9.6% |
-| Meteora DBC (launchpads) | 2942 | 0.9% | 0.5% | 0.1% | 40.0% |
-| Meteora DAMM v2 | 2127 | 3.1% | 1.9% | 0.9% | 29.2% |
-| Raydium LaunchLab | 2121 | 1.5% | 0.8% | 0.4% | 32.5% |
-| Raydium AMM | 723 | 8.0% | 4.2% | 2.0% | 74.0% |
-| Bags | 679 | 2.2% | 1.1% | 0.3% | 18.3% |
+| Pump.fun bonding curve | 9057 | 4.1% | 2.3% | 0.9% | 52.3% |
+| PumpSwap pools | 5135 | 8.0% | 4.9% | 2.4% | 9.5% |
+| Meteora DBC (launchpads) | 2960 | 1.0% | 0.5% | 0.1% | 39.8% |
+| Raydium LaunchLab | 2141 | 1.4% | 0.8% | 0.4% | 32.8% |
+| Meteora DAMM v2 | 2139 | 3.1% | 1.9% | 0.9% | 29.1% |
+| Raydium AMM | 726 | 8.0% | 4.2% | 1.9% | 74.1% |
+| Bags | 686 | 2.0% | 1.0% | 0.3% | 18.4% |
 | LetsBonk.fun | 195 | 0.0% | 0.0% | 0.0% | 25.1% |
-| Meteora DLMM | 158 | 46.4% | 35.0% | 21.9% | 25.9% |
+| Meteora DLMM | 159 | 46.9% | 34.8% | 21.8% | 25.8% |
 
 ## What goes with survival
 
-**Launchpad bonding curve:** Graduated → 5.3% alive at 72h (n=7001) · Never graduated → 1.9% alive at 72h (n=12270)
+**Launchpad bonding curve:** Graduated → 5.3% alive at 72h (n=7039) · Never graduated → 1.9% alive at 72h (n=12392)
 
-**Developer still holds…:** 0% → 3.0% alive at 72h (n=16022) · < 5% → 2.9% alive at 72h (n=1526) · 5–20% → 0.4% alive at 72h (n=1884) · > 20% → 0.1% alive at 72h (n=1079)
+**Developer still holds…:** 0% → 2.9% alive at 72h (n=16354) · < 5% → 2.9% alive at 72h (n=1515) · 5–20% → 0.4% alive at 72h (n=1757) · > 20% → 0.1% alive at 72h (n=1056)
 
-**Has a website or X account:** Yes → 3.6% alive at 72h (n=14260) · No → 1.3% alive at 72h (n=8750)
+**Has a website or X account:** Yes → 3.6% alive at 72h (n=14369) · No → 1.3% alive at 72h (n=8829)
 
-**Has a website:** Yes → 4.0% alive at 72h (n=9142) · No → 1.9% alive at 72h (n=13868)
+**Has a website:** Yes → 3.9% alive at 72h (n=9224) · No → 1.9% alive at 72h (n=13974)
 
-**First-hour pump:** < 2x → 1.7% alive at 72h (n=18802) · 2–5x → 6.8% alive at 72h (n=2255) · 5–20x → 9.2% alive at 72h (n=1108) · > 20x → 6.6% alive at 72h (n=831)
+**First-hour pump:** < 2x → 1.7% alive at 72h (n=18953) · 2–5x → 6.7% alive at 72h (n=2272) · 5–20x → 9.2% alive at 72h (n=1118) · > 20x → 6.7% alive at 72h (n=841)
 
-**Peak FDV reached (tokens with $25k+ volume):** < $50k → 7.1% alive at 72h (n=3617) · $50k–250k → 15.4% alive at 72h (n=877) · $250k–1M → 30.4% alive at 72h (n=147) · > $1M → 19.8% alive at 72h (n=141)
+**Peak FDV reached (tokens with $25k+ volume):** < $50k → 7.0% alive at 72h (n=3643) · $50k–250k → 15.6% alive at 72h (n=883) · $250k–1M → 30.1% alive at 72h (n=150) · > $1M → 19.9% alive at 72h (n=142)
 
-**Token program (read from Solana):** Classic SPL → 1.9% alive at 72h (n=4091) · Token-2022 → 2.9% alive at 72h (n=18919)
+**Token program (read from Solana):** Classic SPL → 1.8% alive at 72h (n=4122) · Token-2022 → 2.9% alive at 72h (n=19076)
 
-**Mint authority (read from Solana):** Revoked → 2.7% alive at 72h (n=22887) · Still active → 8.1% alive at 72h (n=123)
+**Mint authority (read from Solana):** Revoked → 2.7% alive at 72h (n=23075) · Still active → 8.1% alive at 72h (n=123)
 
-**Freeze authority (read from Solana):** Revoked → 2.7% alive at 72h (n=22944) · Still active → 10.6% alive at 72h (n=66)
+**Freeze authority (read from Solana):** Revoked → 2.7% alive at 72h (n=23132) · Still active → 10.6% alive at 72h (n=66)
 
-**Launch time (UTC):** 00–06 → 3.6% alive at 72h (n=3669) · 06–12 → 2.5% alive at 72h (n=3382) · 12–18 → 2.4% alive at 72h (n=4044) · 18–24 → 2.7% alive at 72h (n=11915)
+**Launch time (UTC):** 00–06 → 3.6% alive at 72h (n=3669) · 06–12 → 2.5% alive at 72h (n=3382) · 12–18 → 2.4% alive at 72h (n=4044) · 18–24 → 2.6% alive at 72h (n=12103)
 
 ## Obituary: the biggest names that died this week
 
@@ -76,19 +76,19 @@ On PumpSwap and Meteora DAMM v2, where CoinGecko tracks liquidity events, **64.6
 | ARTEX | $9.34M | less than an hour | 100.0% | Liquidity pulled |
 | MCU | $8.53M | 2.1 days | 100.0% | Crashed |
 | 马始皇 | $8.10M | 1 hour | 100.0% | Liquidity pulled |
-| G20 | $7.95M | 2 hours | 0.0% | Liquidity pulled |
 | GUNGUN | $7.51M | 1 hour | 0.0% | Liquidity pulled |
 | ANT | $6.43M | 2 hours | 0.0% | Liquidity pulled |
 | GOAT | $6.10M | less than an hour | 0.0% | Liquidity pulled |
 | TRD | $5.76M | less than an hour | 100.0% | Liquidity pulled |
+| 梁杰财 | $5.42M | 3 hours | 0.0% | Liquidity pulled |
 
 ## Survivors: still trading after 3+ days
 
-- **BRK.Bx** — 19.8 days old, $15.98M traded so far
-- **Warren** — 19.8 days old, $10.46M traded so far
-- **P=NIS** — 16.8 days old, $9.64M traded so far
-- **TA** — 9.9 days old, $8.86M traded so far
-- **Jesus** — 17.7 days old, $8.59M traded so far
+- **BRK.Bx** — 20.3 days old, $15.99M traded so far
+- **Warren** — 20.3 days old, $10.46M traded so far
+- **P=NIS** — 17.3 days old, $9.64M traded so far
+- **TA** — 10.4 days old, $9.35M traded so far
+- **Jesus** — 18.3 days old, $8.65M traded so far
 
 ---
-Method: a token is alive in an hour when it trades at least $500 in that hour, across its launch pool and its most liquid pool. It is dead after 24 hours without such an hour. Survival is estimated with Kaplan–Meier curves so that young tokens are not counted as dead. 268 broken or spoofed pools (impossible valuations or 100x one-hour jumps) were left out, and so were 258 pools opened for tokens that were already trading elsewhere. Not financial advice.
+Method: a token is alive in an hour when it trades at least $500 in that hour, across its launch pool and its most liquid pool. It is dead after 24 hours without such an hour. Survival is estimated with Kaplan–Meier curves so that young tokens are not counted as dead. 269 broken or spoofed pools (impossible valuations or 100x one-hour jumps) were left out, and so were 261 pools opened for tokens that were already trading elsewhere. Not financial advice.
